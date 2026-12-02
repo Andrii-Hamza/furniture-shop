@@ -29,11 +29,10 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
-        <!-- H2: in-memory database and its JDBC driver. Runtime only: our code never imports it, Hibernate loads it.
-             Will be replaced by PostgreSQL. -->
+        <!-- PostgreSQL JDBC driver. Runtime only: our code never imports it, HikariCP loads it by the jdbc:postgresql URL -->
         <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
         <!-- FLYWAY: on startup runs versioned SQL scripts from db/migration (V1__, V2__...)
@@ -41,6 +40,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+        <!-- PostgreSQL support for Flyway: since Flyway 10 each database is a separate module,
+             without it Flyway fails at startup with "Unsupported Database: PostgreSQL" -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
         <!-- TESTS -->
@@ -54,6 +59,20 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Testcontainers + Spring: a container declared as a @Bean with @ServiceConnection is started with the
+             test context, and Boot points the DataSource to it (URL, user, password of the container) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- PostgreSQLContainer: runs the real postgres image in Docker on a random port for integration tests.
+             Needs a running Docker daemon for "./mvnw verify". -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
             <scope>test</scope>
         </dependency>
 

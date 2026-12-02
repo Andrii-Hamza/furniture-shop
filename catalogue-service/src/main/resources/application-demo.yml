@@ -1,9 +1,0 @@
-# Profile "demo": local development with demo data.
-# Activate: ./mvnw -pl catalogue-service spring-boot:run -Dspring-boot.run.profiles=demo
-#       or: SPRING_PROFILES_ACTIVE=demo (environment variable, e.g. in Docker)
-spring:
-  flyway:
-    # Schema migrations + demo data. Without this profile only db/migration is used (Flyway default).
-    locations:
-      - classpath:db/migration
-      - classpath:db/demo

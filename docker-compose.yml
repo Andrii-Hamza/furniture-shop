@@ -8,6 +8,32 @@ name: furniture-shop
 
 services:
 
+  # Database of catalogue-service only (each service has its own DB, others use its API)
+  catalogue-db:
+    # Major version pinned: 18.x updates are bugfix-only and keep the on-disk format.
+    # Debian (trixie), not Alpine: musl has no locale collation, ORDER BY on Ukrainian text would be wrong.
+    image: postgres:18-trixie
+    environment:
+      # Created on the FIRST start only (empty volume): database "catalogue" and its owner "catalogue"
+      POSTGRES_DB: catalogue
+      POSTGRES_USER: catalogue
+      # From .env (not in Git). ":?" stops compose with this message if the variable is missing
+      POSTGRES_PASSWORD: ${CATALOGUE_DB_PASSWORD:?set CATALOGUE_DB_PASSWORD in .env, see .env.example}
+    volumes:
+      # Data outlives the container; deleted only by "docker compose down -v".
+      # Since PostgreSQL 18 the image expects the mount at /var/lib/postgresql (data in 18/docker inside it).
+      - catalogue-db-data:/var/lib/postgresql
+    healthcheck:
+      # Ready = accepts TCP connections. "-h 127.0.0.1": during the first-start init the server listens
+      # only on the Unix socket, so a TCP check does not report "ready" too early.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U catalogue -d catalogue"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      # For the app run from the host (./mvnw, IDE) and DB tools. 15432: host port 5432 is taken by a local PostgreSQL
+      - "127.0.0.1:15432:5432"
+
   catalogue-service:
     build:
       # Build context = repository root (multi-module Maven project), Dockerfile of this module
@@ -16,12 +42,19 @@ services:
     # Name and tag of the built image
     image: furniture-shop/catalogue-service:local
     environment:
-      # Schema + demo data (db/demo), see application-demo.yml
-      SPRING_PROFILES_ACTIVE: demo
+      # DNS name of the database service + its container port (not the host port 15432)
+      DB_HOST: catalogue-db
+      DB_PORT: "5432"
+      DB_PASSWORD: ${CATALOGUE_DB_PASSWORD:?set CATALOGUE_DB_PASSWORD in .env, see .env.example}
       # JVM reads the container memory limit (cgroup); default heap is 25% of it, here 75%
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
     # Container memory limit: the JVM sizes its heap from it; over the limit the kernel kills the process (OOM)
     mem_limit: 512m
+    # Start only after the healthcheck of catalogue-db passes: Flyway connects to the DB at startup,
+    # without the DB the application fails to start
+    depends_on:
+      catalogue-db:
+        condition: service_healthy
     ports:
       # Only from this machine, for debugging with curl. Remove when Nginx is added:
       # the catalogue must be reachable only inside the network.
@@ -44,3 +77,7 @@ services:
     ports:
       # Storefront for the browser
       - "18080:18080"
+
+# Named volumes: managed by Docker (docker volume ls), name in Docker: furniture-shop_catalogue-db-data
+volumes:
+  catalogue-db-data:

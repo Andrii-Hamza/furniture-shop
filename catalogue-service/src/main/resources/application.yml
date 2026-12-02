@@ -6,10 +6,12 @@ spring:
     # Service name: shown in every log line, later used in metrics and as a container/service name
     name: catalogue-service
   datasource:
-    # In-memory H2 with a fixed name, made to behave like PostgreSQL (the target database):
-    # MODE=PostgreSQL       - accept PostgreSQL syntax
-    # DATABASE_TO_LOWER     - unquoted names are folded to lower case, as in PostgreSQL (H2 default is UPPER)
-    url: jdbc:h2:mem:catalogue;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    # PostgreSQL. Defaults = app started on the host (./mvnw, IDE) against the catalogue-db container,
+    # published on 127.0.0.1:15432. In docker-compose: DB_HOST=catalogue-db, DB_PORT=5432 (container port).
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:15432}/${DB_NAME:catalogue}
+    username: ${DB_USERNAME:catalogue}
+    # Secret: no default value, never stored in the repository. Locally comes from .env (see .env.example)
+    password: ${DB_PASSWORD}
   mvc:
     problemdetails:
       # Spring's own errors (unknown path, wrong HTTP method, ...) are also returned as application/problem+json,

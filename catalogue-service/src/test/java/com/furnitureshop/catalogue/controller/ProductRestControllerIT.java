@@ -1,9 +1,11 @@
 package com.furnitureshop.catalogue.controller;
 
+import com.furnitureshop.catalogue.TestcontainersConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
@@ -16,12 +18,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Full stack: HTTP request -> controller -> service -> repository -> H2 (schema from Flyway V1).
- * The demo profile is not active, so the table is empty except for rows inserted by @Sql.
+ * Full stack: HTTP request -> controller -> service -> repository -> PostgreSQL in Testcontainers (schema from Flyway).
+ * The table is empty except for rows inserted by @Sql.
  * Each test runs in a transaction that is rolled back at the end.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
 @Transactional
 class ProductRestControllerIT {
 
