@@ -1,0 +1,46 @@
+# Local run of all services in containers:
+#   docker compose up --build
+# Compose creates the network "furniture-shop_default"; inside it every service is reachable
+# by its service name as a DNS name (Docker embedded DNS server, 127.0.0.11).
+
+# Project name: prefix of containers, network and volumes (furniture-shop-catalogue-service-1, ...)
+name: furniture-shop
+
+services:
+
+  catalogue-service:
+    build:
+      # Build context = repository root (multi-module Maven project), Dockerfile of this module
+      context: .
+      dockerfile: catalogue-service/Dockerfile
+    # Name and tag of the built image
+    image: furniture-shop/catalogue-service:local
+    environment:
+      # Schema + demo data (db/demo), see application-demo.yml
+      SPRING_PROFILES_ACTIVE: demo
+      # JVM reads the container memory limit (cgroup); default heap is 25% of it, here 75%
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+    # Container memory limit: the JVM sizes its heap from it; over the limit the kernel kills the process (OOM)
+    mem_limit: 512m
+    ports:
+      # Only from this machine, for debugging with curl. Remove when Nginx is added:
+      # the catalogue must be reachable only inside the network.
+      - "127.0.0.1:18081:18081"
+
+  customer-app:
+    build:
+      context: .
+      dockerfile: customer-app/Dockerfile
+    image: furniture-shop/customer-app:local
+    environment:
+      # DNS name of the catalogue in the compose network + its container port (not the host port)
+      CATALOGUE_SERVICE_URI: http://catalogue-service:18081
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+    mem_limit: 512m
+    # Start order only: does not wait until the catalogue is ready (no healthcheck).
+    # While the catalogue starts, pages answer 503 - handled in ProductController.
+    depends_on:
+      - catalogue-service
+    ports:
+      # Storefront for the browser
+      - "18080:18080"
