@@ -2,14 +2,135 @@
 <html lang="uk" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${product.name}">Товар</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
 </head>
 <body>
-<h1 th:text="${product.name}">Назва товару</h1>
-<p th:text="${product.description}">Опис товару</p>
-<!--/* 14399.00 -> "14 399,00": thousands separated by a space, decimal comma, 2 digits.
-       Parser-level comment: Thymeleaf removes it, so it never reaches the browser. */-->
-<p th:text="#{customer.products.price(${#numbers.formatDecimal(product.price, 1, 'WHITESPACE', 2, 'COMMA')})}">
-    Ціна</p>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container">
+
+    <!--/* STUB: breadcrumbs links. Needs: home page (/) and products list page (/catalogue/products),
+           later categories from catalogue-service. The current item (product name) is real data. */-->
+    <nav class="breadcrumbs">
+        <span class="stub" th:title="#{customer.stub.hint}" th:text="#{customer.breadcrumbs.home}">Головна</span>
+        <span class="breadcrumbs__separator">/</span>
+        <span class="stub" th:title="#{customer.stub.hint}" th:text="#{customer.breadcrumbs.catalogue}">Каталог</span>
+        <span class="breadcrumbs__separator">/</span>
+        <span class="breadcrumbs__current" th:text="${product.name}">Товар</span>
+    </nav>
+
+    <section class="product">
+
+        <!--/* STUB: photos. Needs: image URLs in catalogue-service API (files in S3 later);
+               a click on a thumbnail switches the main photo. */-->
+        <div class="gallery">
+            <div class="gallery__main stub" th:title="#{customer.stub.hint}">
+                <svg class="gallery__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2"/>
+                    <circle cx="9" cy="10" r="2"/>
+                    <path d="m21 17-5-5-9 8"/>
+                </svg>
+                <span th:text="#{customer.products.photo_placeholder}">Фото товару</span>
+            </div>
+            <div class="gallery__thumbs">
+                <div class="gallery__thumb gallery__thumb--active stub"></div>
+                <div class="gallery__thumb stub"></div>
+                <div class="gallery__thumb stub"></div>
+                <div class="gallery__thumb stub"></div>
+            </div>
+        </div>
+
+        <div class="product__info">
+            <!--/* STUB: category and subcategory. Needs: categories in catalogue-service (Flyway migration + API). */-->
+            <p class="product__category stub" th:title="#{customer.stub.hint}"
+               th:text="#{customer.products.stub.category}">Категорія</p>
+
+            <h1 class="product__title" th:text="${product.name}">Назва товару</h1>
+
+            <div class="product__price-row">
+                <!--/* 14399.00 -> "14 399,00 ₴": thousands separated by a space, decimal comma, 2 digits */-->
+                <p class="product__price"
+                   th:text="#{customer.products.price(${#numbers.formatDecimal(product.price, 1, 'WHITESPACE', 2, 'COMMA')})}">
+                    0 ₴</p>
+                <!--/* STUB: availability. Needs: stock quantity in catalogue-service. */-->
+                <span class="badge stub" th:title="#{customer.stub.hint}"
+                      th:text="#{customer.products.in_stock}">В наявності</span>
+            </div>
+
+            <!--/* STUB: colour variants. Needs: variants in catalogue-service (colour name, hex, own photos, own price/stock);
+                   selecting a swatch changes the photo, the label and the variant sent to the cart. */-->
+            <div class="variants">
+                <p class="variants__label">
+                    <strong th:text="#{customer.products.color}">Колір:</strong>
+                    <span class="stub" th:title="#{customer.stub.hint}">—</span>
+                </p>
+                <div class="variants__swatches">
+                    <button type="button" class="swatch swatch--active swatch--black stub" disabled
+                            th:title="#{customer.stub.hint}"></button>
+                    <button type="button" class="swatch swatch--grey stub" disabled
+                            th:title="#{customer.stub.hint}"></button>
+                    <button type="button" class="swatch swatch--beige stub" disabled
+                            th:title="#{customer.stub.hint}"></button>
+                    <button type="button" class="swatch swatch--brown stub" disabled
+                            th:title="#{customer.stub.hint}"></button>
+                </div>
+            </div>
+
+            <div class="product__actions">
+                <!--/* STUB: add to cart. Needs: cart; then <form method="post" th:action="@{/cart/items}"> with productId and variant. */-->
+                <button type="button" class="btn btn--primary btn--large stub" disabled
+                        th:title="#{customer.stub.hint}" th:text="#{customer.products.add_to_cart}">У кошик</button>
+                <!--/* STUB: buy now. Needs: order service and a checkout page. */-->
+                <button type="button" class="btn btn--outline btn--large stub" disabled
+                        th:title="#{customer.stub.hint}" th:text="#{customer.products.buy_now}">Оформити зараз</button>
+            </div>
+
+            <!--/* STUB: specifications. Needs: fields in catalogue-service (Flyway migration V2 + API):
+                   width/depth/height, seat height, frame, upholstery. */-->
+            <table class="specs stub" th:title="#{customer.stub.hint}">
+                <tr>
+                    <th th:text="#{customer.products.specs.dimensions}">Розміри</th>
+                    <td>—</td>
+                </tr>
+                <tr>
+                    <th th:text="#{customer.products.specs.seat_height}">Висота сидіння</th>
+                    <td>—</td>
+                </tr>
+                <tr>
+                    <th th:text="#{customer.products.specs.frame}">Каркас</th>
+                    <td>—</td>
+                </tr>
+                <tr>
+                    <th th:text="#{customer.products.specs.upholstery}">Оббивка</th>
+                    <td>—</td>
+                </tr>
+            </table>
+        </div>
+    </section>
+
+    <section class="description">
+        <h2 class="section-title" th:text="#{customer.products.description}">Опис</h2>
+        <p th:text="${product.description}">Опис товару</p>
+    </section>
+
+    <!--/* STUB: related products. Needs: products list API with a category filter;
+           each card links to /catalogue/products/{id} and shows photo, name, colours count, price. */-->
+    <section class="related">
+        <h2 class="section-title" th:text="#{customer.products.related}">Інші товари в наявності</h2>
+        <div class="related__grid">
+            <article class="card stub" th:each="i : ${#numbers.sequence(1, 4)}" th:title="#{customer.stub.hint}">
+                <div class="card__image"></div>
+                <div class="card__body">
+                    <span class="skeleton skeleton--title"></span>
+                    <span class="skeleton"></span>
+                    <span class="skeleton skeleton--short"></span>
+                </div>
+            </article>
+        </div>
+    </section>
+
+</main>
 </body>
 </html>

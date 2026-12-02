@@ -32,6 +32,9 @@ build/
 ### VS Code ###
 .vscode/
 
+### Design mockups (local reference only) ###
+/resources/
+
 ### Claude Code: all files, including CLAUDE.md of every module ###
 .claude/
 CLAUDE.md

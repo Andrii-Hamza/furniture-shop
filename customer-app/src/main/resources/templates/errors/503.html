@@ -2,10 +2,15 @@
 <html lang="uk" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="#{customer.errors.503.title}">Сервіс недоступний</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
 </head>
 <body>
-<h1 th:text="#{customer.errors.503.title}">Сервіс недоступний</h1>
-<p th:text="${error}">Текст помилки</p>
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="container error-page">
+    <h1 th:text="#{customer.errors.503.title}">Сервіс недоступний</h1>
+    <p th:text="${error}">Текст помилки</p>
+</main>
 </body>
 </html>

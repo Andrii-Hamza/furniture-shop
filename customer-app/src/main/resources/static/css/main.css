@@ -1,0 +1,413 @@
+/* Served by Spring Boot from classpath:/static at /css/main.css */
+
+/* ---------- Design tokens: change colours, font and radii here ---------- */
+:root {
+    --color-bg: #f5f2ec;
+    --color-surface: #ffffff;
+    --color-placeholder: #ebe4da;
+    --color-text: #1f1d1a;
+    --color-muted: #6b665e;
+    --color-border: #e3ddd3;
+    --color-primary: #2f5f52;
+    --color-primary-hover: #264e43;
+    --color-badge-bg: #e3ede8;
+    --color-stub: #c9a227;
+
+    --font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Noto Sans", sans-serif;
+
+    --radius-large: 20px;
+    --radius-medium: 12px;
+    --radius-small: 8px;
+
+    --container-width: 1280px;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-family);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+h1, h2, p {
+    margin: 0;
+}
+
+.container {
+    max-width: var(--container-width);
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+/* ---------- Stubs: elements without functionality yet ----------
+   Delete this rule to hide the dashed frames; the "stub" classes can stay. */
+.stub {
+    outline: 1px dashed var(--color-stub);
+    outline-offset: 3px;
+    cursor: not-allowed;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-small);
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.btn--primary {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.btn--primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+}
+
+.btn--outline {
+    background: var(--color-surface);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.btn--large {
+    padding: 14px 24px;
+    font-size: 17px;
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.search {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+}
+
+.search__icon {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 2;
+}
+
+.search__input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--color-text);
+}
+
+/* ---------- Breadcrumbs ---------- */
+.breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0;
+    font-size: 14px;
+    color: var(--color-muted);
+}
+
+.breadcrumbs__current {
+    color: var(--color-text);
+}
+
+/* ---------- Product: gallery + info, two columns on wide screens ---------- */
+.product {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+}
+
+@media (min-width: 900px) {
+    .product {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.gallery__main {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: var(--color-placeholder);
+    border-radius: var(--radius-large);
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+.gallery__icon {
+    width: 48px;
+    height: 48px;
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 1.5;
+}
+
+.gallery__thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.gallery__thumb {
+    aspect-ratio: 1 / 1;
+    background: var(--color-placeholder);
+    border: 2px solid transparent;
+    border-radius: var(--radius-medium);
+}
+
+.gallery__thumb--active {
+    border-color: var(--color-text);
+}
+
+.product__info {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.product__category {
+    align-self: flex-start;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+.product__title {
+    font-size: 36px;
+    line-height: 1.15;
+}
+
+.product__price-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.product__price {
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.badge {
+    padding: 4px 12px;
+    background: var(--color-badge-bg);
+    border-radius: 999px;
+    color: var(--color-primary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ---------- Colour variants ---------- */
+.variants__label {
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.variants__swatches {
+    display: flex;
+    gap: 10px;
+}
+
+.swatch {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 3px solid var(--color-surface);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.swatch--active {
+    box-shadow: 0 0 0 2px var(--color-text);
+}
+
+.swatch--black { background: #2b2b2b; }
+.swatch--grey  { background: #9a9792; }
+.swatch--beige { background: #d9c7ab; }
+.swatch--brown { background: #a88a6a; }
+
+/* ---------- Actions ---------- */
+.product__actions {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 10px;
+}
+
+/* ---------- Specifications ---------- */
+.specs {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--color-surface);
+    border-radius: var(--radius-medium);
+    font-size: 14px;
+}
+
+.specs th,
+.specs td {
+    padding: 12px 18px;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.specs tr:last-child th,
+.specs tr:last-child td {
+    border-bottom: 0;
+}
+
+.specs th {
+    width: 40%;
+    font-weight: 400;
+    color: var(--color-muted);
+}
+
+.specs td {
+    font-weight: 600;
+}
+
+/* ---------- Description ---------- */
+.section-title {
+    margin-bottom: 12px;
+    font-size: 22px;
+}
+
+.description {
+    margin-top: 48px;
+    max-width: 760px;
+    color: var(--color-muted);
+}
+
+.description .section-title {
+    color: var(--color-text);
+}
+
+/* ---------- Related products ---------- */
+.related {
+    margin: 48px 0 64px;
+}
+
+.related__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.card {
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+}
+
+.card__image {
+    aspect-ratio: 4 / 3;
+    background: var(--color-placeholder);
+}
+
+.card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+}
+
+.skeleton {
+    display: block;
+    height: 12px;
+    width: 60%;
+    background: var(--color-placeholder);
+    border-radius: 4px;
+}
+
+.skeleton--title {
+    height: 16px;
+    width: 80%;
+}
+
+.skeleton--short {
+    width: 40%;
+}
+
+/* ---------- Error pages ---------- */
+.error-page {
+    padding-top: 64px;
+    padding-bottom: 64px;
+    text-align: center;
+}
+
+.error-page h1 {
+    margin-bottom: 12px;
+    font-size: 32px;
+}
+
+.error-page p {
+    color: var(--color-muted);
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 700px) {
+    .site-header__inner {
+        flex-wrap: wrap;
+    }
+
+    .search {
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    .product__title {
+        font-size: 28px;
+    }
+
+    .product__actions {
+        grid-template-columns: 1fr;
+    }
+}

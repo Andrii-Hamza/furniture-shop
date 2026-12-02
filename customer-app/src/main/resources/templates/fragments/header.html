@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Site header, included into every page: <header th:replace="~{fragments/header :: header}"></header> */-->
+<header class="site-header" th:fragment="header">
+    <div class="container site-header__inner">
+        <!--/* TODO: wrap into <a th:href="@{/}"> when the home page exists. */-->
+        <span class="logo" th:text="#{customer.layout.brand}">[НАЗВА].</span>
+
+        <!--/* STUB: search. Needs: search/filter in catalogue-service API (GET /catalogue-api/products?filter=...)
+               and the products list page; then a <form method="get" th:action="@{/catalogue/products}">. */-->
+        <label class="search stub" th:title="#{customer.stub.hint}">
+            <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input class="search__input" type="search" disabled th:placeholder="#{customer.layout.search}">
+        </label>
+
+        <!--/* STUB: orders. Needs: order service and an orders page; then turn into <a th:href="@{/orders}">. */-->
+        <button type="button" class="btn btn--outline stub" disabled th:title="#{customer.stub.hint}"
+                th:text="#{customer.layout.orders}">Мої замовлення</button>
+
+        <!--/* STUB: cart. Needs: cart (session or cart service); counter from the cart, link to the cart page. */-->
+        <button type="button" class="btn btn--primary stub" disabled th:title="#{customer.stub.hint}"
+                th:text="#{customer.layout.cart(0)}">Кошик · 0</button>
+    </div>
+</header>
+</body>
+</html>
