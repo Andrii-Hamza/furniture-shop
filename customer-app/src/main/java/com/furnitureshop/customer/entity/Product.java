@@ -1,0 +1,9 @@
+package com.furnitureshop.customer.entity;
+
+import java.math.BigDecimal;
+
+/**
+ * Product as returned by catalogue-service API. Not a JPA entity: customer-app has no database.
+ */
+public record Product(Integer id, String name, String description, BigDecimal price) {
+}

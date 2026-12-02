@@ -1,0 +1,21 @@
+server:
+  # Fixed port of this service (project range 18080+). Overridden by the SERVER_PORT env variable
+  port: 18080
+spring:
+  application:
+    # Service name: shown in every log line, later used in metrics and as a container/service name
+    name: customer-app
+  http:
+    clients:
+      # Applied to every RestClient built from Boot's RestClient.Builder.
+      # Without timeouts a hanging catalogue-service would block a Tomcat thread forever.
+      # connect-timeout - max time to establish the TCP connection (packets dropped, host unreachable)
+      connect-timeout: 2s
+      # read-timeout    - max time to wait for response data after connecting (service hangs)
+      read-timeout: 5s
+furniture-shop:
+  services:
+    catalogue:
+      # Base URI of catalogue-service. In Docker/Kubernetes set CATALOGUE_SERVICE_URI to the service DNS name,
+      # e.g. http://catalogue-service:18081
+      uri: ${CATALOGUE_SERVICE_URI:http://localhost:18081}

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Root pom of the repository (found at ../pom.xml by default).
+         groupId, version, java.version and Spring Boot versions are inherited from it. -->
+    <parent>
+        <groupId>com.furnitureshop</groupId>
+        <artifactId>furniture-shop</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>customer-app</artifactId>
+    <name>customer-app</name>
+    <description>Storefront for customers: Thymeleaf pages, data only from catalogue-service API</description>
+
+    <dependencies>
+
+        <!-- Spring MVC: controllers, embedded Tomcat -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <!-- Auto-configured RestClient.Builder: Boot's Jackson converters, HTTP client settings (timeouts),
+             metrics of outgoing calls. Used to call catalogue-service. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-restclient</artifactId>
+        </dependency>
+        <!-- Thymeleaf: renders HTML pages from templates/*.html on the server -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
+        <!-- TESTS -->
+        <!-- MockMvc for controller tests, plus spring-boot-starter-test: JUnit, AssertJ, Mockito
+             and spring-test (MockRestServiceServer for testing the HTTP client) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Adds "spring-boot:run" and repackages the jar into an executable fat jar (java -jar) -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

@@ -1,0 +1,33 @@
+server:
+  # Fixed port of this service (project range 18080+). Overridden by the SERVER_PORT env variable
+  port: 18081
+spring:
+  application:
+    # Service name: shown in every log line, later used in metrics and as a container/service name
+    name: catalogue-service
+  datasource:
+    # In-memory H2 with a fixed name, made to behave like PostgreSQL (the target database):
+    # MODE=PostgreSQL       - accept PostgreSQL syntax
+    # DATABASE_TO_LOWER     - unquoted names are folded to lower case, as in PostgreSQL (H2 default is UPPER)
+    url: jdbc:h2:mem:catalogue;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+  mvc:
+    problemdetails:
+      # Spring's own errors (unknown path, wrong HTTP method, ...) are also returned as application/problem+json,
+      # so every error of this API has the same format as our NoSuchElementException handler
+      enabled: true
+  web:
+    resources:
+      # REST-only service: no static files, so no "/**" static resource handler.
+      # An unknown path ends with NoHandlerFoundException instead of "No static resource ...".
+      add-mappings: false
+  jpa:
+    # Close the DB connection when the controller method returns, not after the response is written.
+    # Prevents hidden SQL queries outside the service layer.
+    open-in-view: false
+    hibernate:
+      # Hibernate never changes the schema, it only checks that entities match the tables created by Flyway.
+      # A mismatch stops the application at startup instead of failing later on a request.
+      ddl-auto: validate
+  flyway:
+    # Flyway creates this schema if missing and keeps its history table (flyway_schema_history) in it
+    schemas: catalogue

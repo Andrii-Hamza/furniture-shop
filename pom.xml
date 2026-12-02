@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Spring Boot parent: versions of all libraries and plugins, compiler and resource settings.
+         The only place in the repository where the Spring Boot version is set. -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.3</version>
+        <relativePath/> <!-- lookup parent from repository, not from ../pom.xml -->
+    </parent>
+
+    <groupId>com.furnitureshop</groupId>
+    <artifactId>furniture-shop</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <!-- pom = this project builds nothing itself, it only aggregates and configures the modules -->
+    <packaging>pom</packaging>
+    <name>furniture-shop</name>
+
+    <!-- Services built together by "./mvnw <goal>" from the root -->
+    <modules>
+        <module>catalogue-service</module>
+        <module>customer-app</module>
+    </modules>
+
+    <properties>
+        <!-- Passed to the compiler as "release 21" for every module -->
+        <java.version>21</java.version>
+        <!-- Empty default for @{argLine} below: lets other plugins (e.g. a coverage agent) append their JVM args -->
+        <argLine/>
+    </properties>
+
+    <!-- Dependencies inherited by EVERY module. Only what all services really need. -->
+    <dependencies>
+        <!-- LOMBOK: generates getters, constructors, etc. from annotations at compile time.
+             optional = not passed on to projects that depend on our modules. -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!-- pluginManagement = configuration only; a module gets it when it declares the plugin -->
+        <pluginManagement>
+            <plugins>
+                <!-- Lombok is needed only at compile time: exclude it from the executable jar -->
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <configuration>
+                        <excludes>
+                            <exclude>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                            </exclude>
+                        </excludes>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
+        <plugins>
+            <!-- Registers Lombok as an annotation processor: javac runs it while compiling.
+                 The version comes from the Spring Boot BOM. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <!-- Goal "properties" sets a property with the local path of every dependency jar,
+                 e.g. ${org.mockito:mockito-core:jar}. Used below to pass Mockito as a JVM agent. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Unit tests (*Test classes), phase "test".
+                 Mockito is loaded as an agent at JVM start instead of attaching itself at runtime:
+                 dynamic agent loading is deprecated since JDK 21 and will be disabled by default. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
+                </configuration>
+            </plugin>
+            <!-- Integration tests (*IT classes): run in "integration-test", fail the build in "verify".
+                 Executions are preconfigured by the Boot parent. Same Mockito agent as for unit tests. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Root pom of the repository (found at ../pom.xml by default).
+         groupId, version, java.version and Spring Boot versions are inherited from it. -->
+    <parent>
+        <groupId>com.furnitureshop</groupId>
+        <artifactId>furniture-shop</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>catalogue-service</artifactId>
+    <name>catalogue-service</name>
+    <description>REST API of the product catalogue</description>
+
+    <dependencies>
+
+        <!-- Spring MVC: REST controllers, embedded Tomcat, Jackson for JSON -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- DATABASE -->
+        <!-- JPA: Hibernate (maps classes to tables), Spring Data repositories, HikariCP connection pool -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <!-- H2: in-memory database and its JDBC driver. Runtime only: our code never imports it, Hibernate loads it.
+             Will be replaced by PostgreSQL. -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <!-- FLYWAY: on startup runs versioned SQL scripts from db/migration (V1__, V2__...)
+             and records applied ones in the flyway_schema_history table -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+
+        <!-- TESTS -->
+        <!-- MockMvc and JUnit/Mockito/AssertJ for testing controllers without starting a real server -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- @DataJpaTest: tests repositories against a database with only the JPA layer started -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Adds "spring-boot:run" and repackages the jar into an executable fat jar (java -jar) -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
