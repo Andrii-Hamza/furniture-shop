@@ -263,23 +263,32 @@ h1, h2, p {
     gap: 10px;
 }
 
+/* <label> with a hidden radio inside; the background colour is set inline from the colour hex */
 .swatch {
     width: 44px;
     height: 44px;
-    padding: 0;
     border: 3px solid var(--color-surface);
     border-radius: 50%;
     box-shadow: 0 0 0 1px var(--color-border);
+    cursor: pointer;
 }
 
-.swatch--active {
+/* Selected colour: the label contains the checked radio */
+.swatch:has(.swatch__input:checked) {
     box-shadow: 0 0 0 2px var(--color-text);
 }
 
-.swatch--black { background: #2b2b2b; }
-.swatch--grey  { background: #9a9792; }
-.swatch--beige { background: #d9c7ab; }
-.swatch--brown { background: #a88a6a; }
+/* Keyboard navigation (Tab, arrows) still works: the input is invisible, not removed */
+.swatch:has(.swatch__input:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.swatch__input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
 
 /* ---------- Actions ---------- */
 .product__actions {

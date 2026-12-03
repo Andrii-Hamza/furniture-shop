@@ -33,7 +33,7 @@ class ProductRestControllerIT {
     MockMvc mockMvc;
 
     @Test
-    @Sql("/sql/products.sql")
+    @Sql({"/sql/colors.sql", "/sql/categories.sql", "/sql/products.sql"})
     void findProduct_ProductExists_ReturnsProduct() throws Exception {
         // given
         var requestBuilder = MockMvcRequestBuilders.get("/catalogue-api/products/1");
@@ -55,7 +55,16 @@ class ProductRestControllerIT {
                                     "attributes": [
                                         {"name": "Каркас", "value": "дуб"},
                                         {"name": "Розміри (Ш × Г × В)", "value": "220 × 95 × 85 см"}
-                                    ]
+                                    ],
+                                    "colors": [
+                                        {"id": 102, "name": "Сірий", "hex": "#808080"},
+                                        {"id": 101, "name": "Білий", "hex": "#FFFFFF"}
+                                    ],
+                                    "category": {
+                                        "id": 102,
+                                        "name": "Кутові дивани",
+                                        "parent": {"id": 101, "name": "Дивани", "parent": null}
+                                    }
                                 }""", JsonCompareMode.STRICT)
                 );
     }

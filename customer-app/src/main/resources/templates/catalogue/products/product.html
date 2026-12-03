@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${product.name}">Товар</title>
     <link rel="stylesheet" th:href="@{/css/main.css}">
+    <!--/* defer: runs after the HTML is parsed, so the swatches already exist */-->
+    <script th:src="@{/js/product.js}" defer></script>
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -18,6 +20,16 @@
         <span class="breadcrumbs__separator">/</span>
         <span class="stub" th:title="#{customer.stub.hint}" th:text="#{customer.breadcrumbs.catalogue}">Каталог</span>
         <span class="breadcrumbs__separator">/</span>
+        <!--/* STUB: category links. Needs: category page (/catalogue/categories/{id}).
+               The names are real data. No category - nothing here. */-->
+        <th:block th:if="${product.category != null}">
+            <th:block th:if="${product.category.parent != null}">
+                <span class="stub" th:title="#{customer.stub.hint}" th:text="${product.category.parent.name}">Дивани</span>
+                <span class="breadcrumbs__separator">/</span>
+            </th:block>
+            <span class="stub" th:title="#{customer.stub.hint}" th:text="${product.category.name}">Кутові дивани</span>
+            <span class="breadcrumbs__separator">/</span>
+        </th:block>
         <span class="breadcrumbs__current" th:text="${product.name}">Товар</span>
     </nav>
 
@@ -43,9 +55,11 @@
         </div>
 
         <div class="product__info">
-            <!--/* STUB: category and subcategory. Needs: categories in catalogue-service (Flyway migration + API). */-->
-            <p class="product__category stub" th:title="#{customer.stub.hint}"
-               th:text="#{customer.products.stub.category}">Категорія</p>
+            <!--/* "Дивани · Кутові дивани" for a subcategory, just "Стільці" for a top-level one. No category - no line. */-->
+            <p class="product__category" th:if="${product.category != null}"
+               th:text="${product.category.parent != null}
+                        ? ${product.category.parent.name + ' · ' + product.category.name}
+                        : ${product.category.name}">Дивани · Кутові дивани</p>
 
             <h1 class="product__title" th:text="${product.name}">Назва товару</h1>
 
@@ -60,22 +74,22 @@
                       th:text="#{${'customer.products.availability.' + product.availability}}">В наявності</span>
             </div>
 
-            <!--/* STUB: colour variants. Needs: variants in catalogue-service (colour name, hex, own photos, own price/stock);
-                   selecting a swatch changes the photo, the label and the variant sent to the cart. */-->
-            <div class="variants">
+            <!--/* Colour choice. No colours - no block at all. Radio inputs named "colorId": the future
+                   "add to cart" form sends the selected one. The first colour is selected by default;
+                   js/product.js updates the colour name in the label. */-->
+            <div class="variants" th:unless="${#lists.isEmpty(product.colors)}">
                 <p class="variants__label">
                     <strong th:text="#{customer.products.color}">Колір:</strong>
-                    <span class="stub" th:title="#{customer.stub.hint}">—</span>
+                    <span id="selected-color-name" th:text="${product.colors[0].name}">Сірий</span>
                 </p>
                 <div class="variants__swatches">
-                    <button type="button" class="swatch swatch--active swatch--black stub" disabled
-                            th:title="#{customer.stub.hint}"></button>
-                    <button type="button" class="swatch swatch--grey stub" disabled
-                            th:title="#{customer.stub.hint}"></button>
-                    <button type="button" class="swatch swatch--beige stub" disabled
-                            th:title="#{customer.stub.hint}"></button>
-                    <button type="button" class="swatch swatch--brown stub" disabled
-                            th:title="#{customer.stub.hint}"></button>
+                    <!--/* hex comes from catalogue-service, validated there as #RRGGBB */-->
+                    <label class="swatch" th:each="color, iteration : ${product.colors}"
+                           th:title="${color.name}" th:style="|background: ${color.hex}|">
+                        <input class="swatch__input" type="radio" name="colorId"
+                               th:value="${color.id}" th:checked="${iteration.first}"
+                               th:data-color-name="${color.name}">
+                    </label>
                 </div>
             </div>
 
@@ -98,7 +112,8 @@
         </div>
     </section>
 
-    <section class="description">
+    <!--/* Description is optional in catalogue-service: no text - no section */-->
+    <section class="description" th:unless="${#strings.isEmpty(product.description)}">
         <h2 class="section-title" th:text="#{customer.products.description}">Опис</h2>
         <p th:text="${product.description}">Опис товару</p>
     </section>

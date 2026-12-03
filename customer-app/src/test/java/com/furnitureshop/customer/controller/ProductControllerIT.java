@@ -2,6 +2,8 @@ package com.furnitureshop.customer.controller;
 
 import com.furnitureshop.customer.client.ProductsClient;
 import com.furnitureshop.customer.entity.Availability;
+import com.furnitureshop.customer.entity.Category;
+import com.furnitureshop.customer.entity.Color;
 import com.furnitureshop.customer.entity.Product;
 import com.furnitureshop.customer.entity.ProductAttribute;
 import org.junit.jupiter.api.Test;
@@ -47,7 +49,9 @@ class ProductControllerIT {
         // given
         doReturn(Optional.of(new Product(1, "Диван дубовий сірий", "Диван з масиву дуба.",
                 new BigDecimal("22499.00"), Availability.ON_ORDER,
-                List.of(new ProductAttribute("Каркас", "дуб"), new ProductAttribute("Оббивка", "велюр")))))
+                List.of(new ProductAttribute("Каркас", "дуб"), new ProductAttribute("Оббивка", "велюр")),
+                List.of(new Color(2, "Сірий", "#808080"), new Color(1, "Білий", "#FFFFFF")),
+                new Category(5, "Кутові дивани", new Category(1, "Дивани", null)))))
                 .when(this.productsClient).findProduct(1);
         var requestBuilder = MockMvcRequestBuilders.get("/catalogue/products/1");
 
@@ -62,16 +66,26 @@ class ProductControllerIT {
                         content().string(containsString("Диван дубовий сірий")),
                         content().string(containsString("Диван з масиву дуба.")),
                         content().string(containsString("Під замовлення")),
+                        // category line and breadcrumbs: parent, then subcategory
+                        content().string(containsString("Дивани · Кутові дивани")),
+                        content().string(containsString("title=\"Функціонал у розробці\">Дивани</span>")),
+                        content().string(containsString("title=\"Функціонал у розробці\">Кутові дивани</span>")),
                         content().string(containsString("<th>Каркас</th>")),
-                        content().string(containsString("<td>велюр</td>"))
+                        content().string(containsString("<td>велюр</td>")),
+                        // the label shows the first colour, its radio is checked
+                        content().string(containsString("<span id=\"selected-color-name\">Сірий</span>")),
+                        content().string(containsString("style=\"background: #808080\"")),
+                        content().string(containsString(
+                                "value=\"2\" data-color-name=\"Сірий\" checked=\"checked\">")),
+                        content().string(containsString("value=\"1\" data-color-name=\"Білий\">"))
                 );
     }
 
     @Test
-    void getProductPage_ProductHasNoAttributes_ReturnsPageWithoutSpecsTable() throws Exception {
-        // given
-        doReturn(Optional.of(new Product(1, "Диван дубовий сірий", "Диван з масиву дуба.",
-                new BigDecimal("22499.00"), Availability.OUT_OF_STOCK, List.of())))
+    void getProductPage_ProductHasOnlyRequiredFields_ReturnsPageWithoutOptionalBlocks() throws Exception {
+        // given: no description, attributes or colours
+        doReturn(Optional.of(new Product(1, "Диван дубовий сірий", null,
+                new BigDecimal("22499.00"), Availability.OUT_OF_STOCK, List.of(), List.of(), null)))
                 .when(this.productsClient).findProduct(1);
         var requestBuilder = MockMvcRequestBuilders.get("/catalogue/products/1");
 
@@ -83,7 +97,10 @@ class ProductControllerIT {
                         status().isOk(),
                         content().string(containsString("badge badge--muted")),
                         content().string(containsString("Немає в наявності")),
-                        content().string(not(containsString("class=\"specs\"")))
+                        content().string(not(containsString("class=\"specs\""))),
+                        content().string(not(containsString("class=\"variants\""))),
+                        content().string(not(containsString("class=\"description\""))),
+                        content().string(not(containsString("class=\"product__category\"")))
                 );
     }
 

@@ -1,6 +1,8 @@
 package com.furnitureshop.customer.client;
 
 import com.furnitureshop.customer.entity.Availability;
+import com.furnitureshop.customer.entity.Category;
+import com.furnitureshop.customer.entity.Color;
 import com.furnitureshop.customer.entity.Product;
 import com.furnitureshop.customer.entity.ProductAttribute;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,7 +56,9 @@ class RestClientProductsClientTest {
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess("""
                         {"id":1,"name":"Диван","description":"Опис","price":14399.00,"availability":"IN_STOCK",
-                         "attributes":[{"name":"Каркас","value":"сосна"}]}""",
+                         "attributes":[{"name":"Каркас","value":"сосна"}],
+                         "colors":[{"id":2,"name":"Сірий","hex":"#808080"}],
+                         "category":{"id":5,"name":"Кутові дивани","parent":{"id":1,"name":"Дивани","parent":null}}}""",
                         MediaType.APPLICATION_JSON));
 
         // when
@@ -62,7 +66,9 @@ class RestClientProductsClientTest {
 
         // then
         assertThat(result).contains(new Product(1, "Диван", "Опис", new BigDecimal("14399.00"),
-                Availability.IN_STOCK, List.of(new ProductAttribute("Каркас", "сосна"))));
+                Availability.IN_STOCK, List.of(new ProductAttribute("Каркас", "сосна")),
+                List.of(new Color(2, "Сірий", "#808080")),
+                new Category(5, "Кутові дивани", new Category(1, "Дивани", null))));
         this.server.verify();
     }
 

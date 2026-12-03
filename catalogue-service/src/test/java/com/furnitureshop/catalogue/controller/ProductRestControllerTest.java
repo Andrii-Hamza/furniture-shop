@@ -41,7 +41,7 @@ class ProductRestControllerTest {
     void getProduct_ProductExists_ReturnsProduct() {
         // given
         var product = new Product(1, "Диван дубовий сірий", "Диван з масиву дуба.", new BigDecimal("22499.00"),
-                Availability.IN_STOCK, List.of());
+                Availability.IN_STOCK, List.of(), List.of(), null);
         doReturn(Optional.of(product)).when(this.productService).findProduct(1);
 
         // when
@@ -72,7 +72,7 @@ class ProductRestControllerTest {
     void findProduct_ReturnsProduct() {
         // given
         var product = new Product(1, "Диван дубовий сірий", "Диван з масиву дуба.", new BigDecimal("22499.00"),
-                Availability.IN_STOCK, List.of());
+                Availability.IN_STOCK, List.of(), List.of(), null);
 
         // when
         var result = this.controller.findProduct(product);

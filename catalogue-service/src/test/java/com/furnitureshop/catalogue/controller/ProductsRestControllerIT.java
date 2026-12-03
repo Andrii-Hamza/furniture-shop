@@ -7,6 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,8 +34,9 @@ class ProductsRestControllerIT {
     MockMvc mockMvc;
 
     @Test
+    @Sql({"/sql/colors.sql", "/sql/categories.sql"})
     void createProduct_RequestIsValid_ReturnsCreatedProduct() throws Exception {
-        // given: spaces around the name are stripped by the service
+        // given: spaces around the name are stripped by the service; colours beige, white in this order
         var requestBuilder = MockMvcRequestBuilders.post("/catalogue-api/products")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -46,7 +48,9 @@ class ProductsRestControllerIT {
                             "attributes": [
                                 {"name": "Каркас", "value": "дуб"},
                                 {"name": "Розміри (Ш × Г × В)", "value": "160 × 90 × 75 см"}
-                            ]
+                            ],
+                            "colorIds": [103, 101],
+                            "categoryId": 102
                         }""");
 
         // when
@@ -64,7 +68,86 @@ class ProductsRestControllerIT {
                         jsonPath("$.availability").value("ON_ORDER"),
                         // order is kept: JSON array in jsonb
                         jsonPath("$.attributes[0].name").value("Каркас"),
-                        jsonPath("$.attributes[1].value").value("160 × 90 × 75 см")
+                        jsonPath("$.attributes[1].value").value("160 × 90 × 75 см"),
+                        // order is kept: @OrderColumn position
+                        jsonPath("$.colors[0].name").value("Бежевий"),
+                        jsonPath("$.colors[1].name").value("Білий"),
+                        // the category comes with its parent (breadcrumbs on the product card)
+                        jsonPath("$.category.name").value("Кутові дивани"),
+                        jsonPath("$.category.parent.name").value("Дивани")
+                );
+    }
+
+    @Test
+    void createProduct_CategoryDoesNotExist_ReturnsBadRequestProblemDetail() throws Exception {
+        // given
+        var requestBuilder = MockMvcRequestBuilders.post("/catalogue-api/products")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "name": "Стіл дубовий",
+                            "price": 8999.00,
+                            "availability": "IN_STOCK",
+                            "categoryId": 999
+                        }""");
+
+        // when
+        this.mockMvc.perform(requestBuilder)
+                // then
+                .andDo(print())
+                .andExpectAll(
+                        status().isBadRequest(),
+                        content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON),
+                        jsonPath("$.detail").value("Категорію не знайдено")
+                );
+    }
+
+    @Test
+    @Sql("/sql/colors.sql")
+    void createProduct_ColorDoesNotExist_ReturnsBadRequestProblemDetail() throws Exception {
+        // given
+        var requestBuilder = MockMvcRequestBuilders.post("/catalogue-api/products")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "name": "Стіл дубовий",
+                            "price": 8999.00,
+                            "availability": "IN_STOCK",
+                            "colorIds": [101, 999]
+                        }""");
+
+        // when
+        this.mockMvc.perform(requestBuilder)
+                // then
+                .andDo(print())
+                .andExpectAll(
+                        status().isBadRequest(),
+                        content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON),
+                        jsonPath("$.detail").value("Колір не знайдено")
+                );
+    }
+
+    @Test
+    void createProduct_ColorIdsRepeat_ReturnsBadRequestProblemDetail() throws Exception {
+        // given: checked by @UniqueElements before the database is touched
+        var requestBuilder = MockMvcRequestBuilders.post("/catalogue-api/products")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "name": "Стіл дубовий",
+                            "price": 8999.00,
+                            "availability": "IN_STOCK",
+                            "colorIds": [101, 101]
+                        }""");
+
+        // when
+        this.mockMvc.perform(requestBuilder)
+                // then
+                .andDo(print())
+                .andExpectAll(
+                        status().isBadRequest(),
+                        content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON),
+                        jsonPath("$.errors").value(containsInAnyOrder("Кольори не повинні повторюватися"))
                 );
     }
 

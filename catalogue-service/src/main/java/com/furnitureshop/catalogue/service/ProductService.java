@@ -12,6 +12,12 @@ public interface ProductService {
 
     Optional<Product> findProduct(int productId);
 
+    /**
+     * @param colorIds   colours in display order
+     * @param categoryId null = no category
+     * @throws java.util.NoSuchElementException if a colour or the category does not exist
+     */
     Product createProduct(String name, String description, BigDecimal price,
-                          Availability availability, List<ProductAttribute> attributes);
+                          Availability availability, List<ProductAttribute> attributes,
+                          List<Integer> colorIds, Integer categoryId);
 }

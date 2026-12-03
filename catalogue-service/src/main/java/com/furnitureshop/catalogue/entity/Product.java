@@ -3,9 +3,15 @@ package com.furnitureshop.catalogue.entity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -51,4 +57,21 @@ public class Product {
      */
     @JdbcTypeCode(SqlTypes.JSON)
     private List<ProductAttribute> attributes;
+
+    /**
+     * Colours to choose from, in display order. Many-to-many through the table product_color;
+     * {@code @OrderColumn}: JPA writes the list index (0, 1, 2...) into product_color.position and sorts by it.
+     * Lazy by default: load with the entity graph of ProductRepository.findById.
+     */
+    @ManyToMany
+    @JoinTable(schema = "catalogue", name = "product_color",
+            joinColumns = @JoinColumn(name = "product_id"),
+            inverseJoinColumns = @JoinColumn(name = "color_id"))
+    @OrderColumn(name = "position")
+    private List<Color> colors;
+
+    /** Optional. LAZY, loaded together with its parent by the entity graph of ProductRepository.findById. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
 }
