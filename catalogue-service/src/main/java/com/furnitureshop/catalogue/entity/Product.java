@@ -1,6 +1,8 @@
 package com.furnitureshop.catalogue.entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -9,8 +11,11 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * Product of the catalogue. Mapped to the table catalogue.product (created by Flyway, see V1 migration).
@@ -35,4 +40,15 @@ public class Product {
 
     /** Price in UAH. BigDecimal, because double stores decimals approximately. Required, greater than 0. */
     private BigDecimal price;
+
+    /** STRING: the enum name is stored ("IN_STOCK"), not its position, so reordering the enum is safe. */
+    @Enumerated(EnumType.STRING)
+    private Availability availability;
+
+    /**
+     * Specifications in display order. Hibernate converts the list to/from JSON (jsonb column)
+     * with Jackson, which is already on the classpath.
+     */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<ProductAttribute> attributes;
 }

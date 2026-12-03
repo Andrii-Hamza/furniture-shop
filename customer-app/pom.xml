@@ -34,6 +34,14 @@
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
 
+        <!-- ACTUATOR: /actuator/health for the Docker healthcheck (later Kubernetes probes, Prometheus metrics).
+             Over HTTP only "health" is exposed by default. Does NOT check catalogue-service:
+             otherwise one failed service would mark every dependent service unhealthy (cascading failure). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
         <!-- TESTS -->
         <!-- MockMvc for controller tests, plus spring-boot-starter-test: JUnit, AssertJ, Mockito
              and spring-test (MockRestServiceServer for testing the HTTP client) -->

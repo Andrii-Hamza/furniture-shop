@@ -1,6 +1,7 @@
 package com.furnitureshop.customer.controller;
 
 import com.furnitureshop.customer.client.ProductsClient;
+import com.furnitureshop.customer.entity.Availability;
 import com.furnitureshop.customer.entity.Product;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,6 +13,7 @@ import org.springframework.ui.ConcurrentModel;
 import org.springframework.web.client.ResourceAccessException;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -38,7 +40,8 @@ class ProductControllerTest {
     @Test
     void getProduct_ProductExists_ReturnsProduct() {
         // given
-        var product = new Product(1, "Диван дубовий сірий", "Диван з масиву дуба.", new BigDecimal("22499.00"));
+        var product = new Product(1, "Диван дубовий сірий", "Диван з масиву дуба.", new BigDecimal("22499.00"),
+                Availability.IN_STOCK, List.of());
         doReturn(Optional.of(product)).when(this.productsClient).findProduct(1);
 
         // when

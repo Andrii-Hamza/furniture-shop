@@ -1,6 +1,8 @@
 package com.furnitureshop.customer.client;
 
+import com.furnitureshop.customer.entity.Availability;
 import com.furnitureshop.customer.entity.Product;
+import com.furnitureshop.customer.entity.ProductAttribute;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
@@ -13,6 +15,7 @@ import org.springframework.web.client.RestClient;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -50,14 +53,16 @@ class RestClientProductsClientTest {
         this.server.expect(requestTo(PRODUCT_URI))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess("""
-                        {"id":1,"name":"Диван","description":"Опис","price":14399.00}""",
+                        {"id":1,"name":"Диван","description":"Опис","price":14399.00,"availability":"IN_STOCK",
+                         "attributes":[{"name":"Каркас","value":"сосна"}]}""",
                         MediaType.APPLICATION_JSON));
 
         // when
         var result = this.client.findProduct(1);
 
         // then
-        assertThat(result).contains(new Product(1, "Диван", "Опис", new BigDecimal("14399.00")));
+        assertThat(result).contains(new Product(1, "Диван", "Опис", new BigDecimal("14399.00"),
+                Availability.IN_STOCK, List.of(new ProductAttribute("Каркас", "сосна"))));
         this.server.verify();
     }
 

@@ -1,5 +1,6 @@
 package com.furnitureshop.catalogue.controller;
 
+import com.furnitureshop.catalogue.entity.Availability;
 import com.furnitureshop.catalogue.entity.Product;
 import com.furnitureshop.catalogue.service.ProductService;
 import org.junit.jupiter.api.Test;
@@ -11,6 +12,7 @@ import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -38,7 +40,8 @@ class ProductRestControllerTest {
     @Test
     void getProduct_ProductExists_ReturnsProduct() {
         // given
-        var product = new Product(1, "Диван дубовий сірий", "Диван з масиву дуба.", new BigDecimal("22499.00"));
+        var product = new Product(1, "Диван дубовий сірий", "Диван з масиву дуба.", new BigDecimal("22499.00"),
+                Availability.IN_STOCK, List.of());
         doReturn(Optional.of(product)).when(this.productService).findProduct(1);
 
         // when
@@ -68,7 +71,8 @@ class ProductRestControllerTest {
     @Test
     void findProduct_ReturnsProduct() {
         // given
-        var product = new Product(1, "Диван дубовий сірий", "Диван з масиву дуба.", new BigDecimal("22499.00"));
+        var product = new Product(1, "Диван дубовий сірий", "Диван з масиву дуба.", new BigDecimal("22499.00"),
+                Availability.IN_STOCK, List.of());
 
         // when
         var result = this.controller.findProduct(product);

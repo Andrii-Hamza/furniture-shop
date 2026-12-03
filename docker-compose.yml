@@ -55,6 +55,16 @@ services:
     depends_on:
       catalogue-db:
         condition: service_healthy
+    # Healthy = Actuator answers 200 {"status":"UP"} (includes the DB check). -f: HTTP 4xx/5xx = failure
+    healthcheck:
+      test: ["CMD", "curl", "-f", "-s", "-o", "/dev/null", "http://localhost:18081/actuator/health"]
+      # Normal mode: one check every 30 s (a short curl process, almost no CPU)
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      # Startup: failures during the first 60 s are not counted; checks every 2 s, so "healthy" comes quickly
+      start_period: 60s
+      start_interval: 2s
     ports:
       # Only from this machine, for debugging with curl. Remove when Nginx is added:
       # the catalogue must be reachable only inside the network.
@@ -70,10 +80,18 @@ services:
       CATALOGUE_SERVICE_URI: http://catalogue-service:18081
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
     mem_limit: 512m
-    # Start order only: does not wait until the catalogue is ready (no healthcheck).
-    # While the catalogue starts, pages answer 503 - handled in ProductController.
+    # Start only after the catalogue is healthy: no 503 pages right after "docker compose up".
+    # Later failures of the catalogue are still handled by ProductController (503 page).
     depends_on:
-      - catalogue-service
+      catalogue-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "-s", "-o", "/dev/null", "http://localhost:18080/actuator/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
     ports:
       # Storefront for the browser
       - "18080:18080"

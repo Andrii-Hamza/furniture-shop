@@ -8,6 +8,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,8 +50,13 @@ class ProductRestControllerIT {
                                     "id": 1,
                                     "name": "Диван дубовий сірий",
                                     "description": "Диван з масиву дуба. Колір: сірий.",
-                                    "price": 22499.00
-                                }""")
+                                    "price": 22499.00,
+                                    "availability": "IN_STOCK",
+                                    "attributes": [
+                                        {"name": "Каркас", "value": "дуб"},
+                                        {"name": "Розміри (Ш × Г × В)", "value": "220 × 95 × 85 см"}
+                                    ]
+                                }""", JsonCompareMode.STRICT)
                 );
     }
 

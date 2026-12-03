@@ -246,6 +246,12 @@ h1, h2, p {
     font-weight: 600;
 }
 
+/* Out of stock: grey instead of the brand colour */
+.badge--muted {
+    background: var(--color-placeholder);
+    color: var(--color-muted);
+}
+
 /* ---------- Colour variants ---------- */
 .variants__label {
     margin-bottom: 10px;

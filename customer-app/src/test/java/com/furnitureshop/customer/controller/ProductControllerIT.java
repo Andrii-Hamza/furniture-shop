@@ -1,7 +1,9 @@
 package com.furnitureshop.customer.controller;
 
 import com.furnitureshop.customer.client.ProductsClient;
+import com.furnitureshop.customer.entity.Availability;
 import com.furnitureshop.customer.entity.Product;
+import com.furnitureshop.customer.entity.ProductAttribute;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,9 +15,11 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.web.client.ResourceAccessException;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -42,7 +46,8 @@ class ProductControllerIT {
     void getProductPage_ProductExists_ReturnsProductPage() throws Exception {
         // given
         doReturn(Optional.of(new Product(1, "Диван дубовий сірий", "Диван з масиву дуба.",
-                new BigDecimal("22499.00"))))
+                new BigDecimal("22499.00"), Availability.ON_ORDER,
+                List.of(new ProductAttribute("Каркас", "дуб"), new ProductAttribute("Оббивка", "велюр")))))
                 .when(this.productsClient).findProduct(1);
         var requestBuilder = MockMvcRequestBuilders.get("/catalogue/products/1");
 
@@ -55,7 +60,30 @@ class ProductControllerIT {
                         view().name("catalogue/products/product"),
                         content().contentTypeCompatibleWith(MediaType.TEXT_HTML),
                         content().string(containsString("Диван дубовий сірий")),
-                        content().string(containsString("Диван з масиву дуба."))
+                        content().string(containsString("Диван з масиву дуба.")),
+                        content().string(containsString("Під замовлення")),
+                        content().string(containsString("<th>Каркас</th>")),
+                        content().string(containsString("<td>велюр</td>"))
+                );
+    }
+
+    @Test
+    void getProductPage_ProductHasNoAttributes_ReturnsPageWithoutSpecsTable() throws Exception {
+        // given
+        doReturn(Optional.of(new Product(1, "Диван дубовий сірий", "Диван з масиву дуба.",
+                new BigDecimal("22499.00"), Availability.OUT_OF_STOCK, List.of())))
+                .when(this.productsClient).findProduct(1);
+        var requestBuilder = MockMvcRequestBuilders.get("/catalogue/products/1");
+
+        // when
+        this.mockMvc.perform(requestBuilder)
+                // then
+                .andDo(print())
+                .andExpectAll(
+                        status().isOk(),
+                        content().string(containsString("badge badge--muted")),
+                        content().string(containsString("Немає в наявності")),
+                        content().string(not(containsString("class=\"specs\"")))
                 );
     }
 

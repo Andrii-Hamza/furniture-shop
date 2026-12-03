@@ -23,6 +23,20 @@
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
+        <!-- Bean Validation (Hibernate Validator): checks @NotBlank, @Size, ... on @Valid request bodies
+             before the controller method runs; a violation ends with MethodArgumentNotValidException -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- ACTUATOR: /actuator/health for the Docker healthcheck (later Kubernetes probes, Prometheus metrics).
+             Over HTTP only "health" is exposed by default. Includes the DB check: no DB connection = DOWN. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
         <!-- DATABASE -->
         <!-- JPA: Hibernate (maps classes to tables), Spring Data repositories, HikariCP connection pool -->
         <dependency>

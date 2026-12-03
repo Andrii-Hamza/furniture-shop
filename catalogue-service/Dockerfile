@@ -26,6 +26,12 @@ RUN cp catalogue-service/target/catalogue-service-*.jar application.jar \
 # ---------- Stage 2: runtime image (JRE only, no Maven, no sources) ----------
 FROM eclipse-temurin:21-jre-noble
 
+# curl for the healthcheck in docker-compose.yml: a small native process, not a second JVM.
+# --no-install-recommends + removing apt lists keeps the layer small.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 # Non-root system user: if the app is compromised, the attacker is not root in the container
 RUN groupadd --system spring && useradd --system --gid spring --no-create-home spring
 

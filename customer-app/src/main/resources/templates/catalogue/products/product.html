@@ -54,9 +54,10 @@
                 <p class="product__price"
                    th:text="#{customer.products.price(${#numbers.formatDecimal(product.price, 1, 'WHITESPACE', 2, 'COMMA')})}">
                     0 ₴</p>
-                <!--/* STUB: availability. Needs: stock quantity in catalogue-service. */-->
-                <span class="badge stub" th:title="#{customer.stub.hint}"
-                      th:text="#{customer.products.in_stock}">В наявності</span>
+                <!--/* Message key from the enum value: customer.products.availability.IN_STOCK, ... */-->
+                <span class="badge"
+                      th:classappend="${product.availability.name() == 'OUT_OF_STOCK'} ? 'badge--muted'"
+                      th:text="#{${'customer.products.availability.' + product.availability}}">В наявності</span>
             </div>
 
             <!--/* STUB: colour variants. Needs: variants in catalogue-service (colour name, hex, own photos, own price/stock);
@@ -87,24 +88,11 @@
                         th:title="#{customer.stub.hint}" th:text="#{customer.products.buy_now}">Оформити зараз</button>
             </div>
 
-            <!--/* STUB: specifications. Needs: fields in catalogue-service (Flyway migration V2 + API):
-                   width/depth/height, seat height, frame, upholstery. */-->
-            <table class="specs stub" th:title="#{customer.stub.hint}">
-                <tr>
-                    <th th:text="#{customer.products.specs.dimensions}">Розміри</th>
-                    <td>—</td>
-                </tr>
-                <tr>
-                    <th th:text="#{customer.products.specs.seat_height}">Висота сидіння</th>
-                    <td>—</td>
-                </tr>
-                <tr>
-                    <th th:text="#{customer.products.specs.frame}">Каркас</th>
-                    <td>—</td>
-                </tr>
-                <tr>
-                    <th th:text="#{customer.products.specs.upholstery}">Оббивка</th>
-                    <td>—</td>
+            <!--/* Specifications in the order set by the manager. No attributes - no table at all. */-->
+            <table class="specs" th:unless="${#lists.isEmpty(product.attributes)}">
+                <tr th:each="attribute : ${product.attributes}">
+                    <th th:text="${attribute.name}">Каркас</th>
+                    <td th:text="${attribute.value}">сосна</td>
                 </tr>
             </table>
         </div>
